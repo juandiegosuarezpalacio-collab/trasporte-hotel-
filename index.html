@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JUANDI TOUR – Quindío</title>
+<meta name="description" content="Recorridos desde Hotel Campestre Montecarlo: Cocora, Salento, Filandia con Recuca, termales, balsaje y parques destacados.">
+<link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{ --primary:#0b1d3a; --accent-yellow:#ffcc00; --accent-red:#e63946; --bg:#f7f7fb; --text:#111 }
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial;background:var(--bg);color:var(--text)}
+
+header.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#ff7a00 0%,#ffb703 18%,#0f244e 62%,#0b1d3a 100%);color:#fff;padding:48px 20px 88px}
+.hero-art{position:absolute;inset:auto 0 0 0;height:160px;pointer-events:none}
+.hero-hills{display:block;width:100%;height:100%}
+@media (min-width:900px){header.hero{padding-bottom:90px}.hero-art{height:220px}}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px}
+.flag{display:inline-grid;grid-template-rows:1fr 1fr 1fr;width:58px;height:38px;border-radius:6px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.flag span:nth-child(1){background:var(--accent-yellow)} .flag span:nth-child(2){background:#0444b3} .flag span:nth-child(3){background:var(--accent-red)}
+.kicker{font-weight:700;color:var(--accent-red);letter-spacing:.6px}
+.logo{height:80px;object-fit:contain}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+h1{margin:8px 0 6px;font-size:clamp(26px,5.6vw,52px);letter-spacing:.3px}
+header p{margin:0;opacity:.96;max-width:760px}
+nav.top{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
+nav.top a{text-decoration:none;padding:10px 14px;border-radius:999px;background:#f0f3f9;color:#0b132b;font-weight:600;transition:transform .08s ease,box-shadow .2s ease}
+nav.top a:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.section{margin:24px 0}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef2ff;color:#1e2a78;font-weight:600}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.park-card,.card{background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.06);overflow:hidden}
+.park-card img{width:100%;height:180px;object-fit:cover;display:block}
+.park-card h3{margin:12px 14px 6px;color:var(--primary);font-size:18px}
+.park-card p{margin:0 14px 14px;line-height:1.55}
+.card{display:grid;grid-template-columns:1fr}
+@media(min-width:880px){.card{grid-template-columns:1.1fr 1.4fr}.card:nth-child(even){grid-template-columns:1.4fr 1.1fr}.card:nth-child(even) .card-media{order:2}}
+.card-media{min-height:220px}
+.card-media img{width:100%;height:100%;object-fit:cover;display:block}
+.card-body{padding:20px 22px 10px}
+.card-body h3{margin:0 0 8px;font-size:clamp(20px,3.2vw,30px);color:var(--primary)}
+.card-body p{margin:6px 0;line-height:1.55}
+#map{height:460px;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+footer{text-align:center;padding:24px 20px 40px;color:#333}
+.btn{--bg:var(--accent-yellow);--fg:#111;display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;border:none;cursor:pointer;background:var(--bg);color:var(--fg);font-weight:800;letter-spacing:.2px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .08s ease,box-shadow .2s ease,opacity .2s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 14px 36px rgba(0,0,0,.16)}
+.btn:active{transform:translateY(0);box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:.92}
+.btn.secondary{--bg:#fff;--fg:#0b132b;border:2px solid #e8eefc}
+.btn.danger{--bg:var(--accent-red);--fg:#fff}
+
+/* --- mejoras de visibilidad de botones y contenido --- */
+header.hero .wrap{position:relative;z-index:2}
+.btn{font-size:1rem;padding:14px 20px;box-shadow:0 12px 36px rgba(0,0,0,.22)}
+.btn.secondary{--bg:#ffffff;--fg:#0b132b;border:2px solid #e8eefc}
+.btnbar{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+/* botón flotante WhatsApp */
+.fab-wa{position:fixed;right:16px;bottom:16px;z-index:50;background:#25D366;color:#fff;
+  font-weight:800;text-decoration:none;padding:14px 18px;border-radius:999px;
+  box-shadow:0 14px 32px rgba(0,0,0,.22)}
+.fab-wa:hover{transform:translateY(-1px)}
+/* --- animación de palmas de cera --- */
+.hero-hills .palm{transform-box:fill-box;transform-origin:50% 100%;
+  animation:sway 7.5s ease-in-out infinite}
+.hero-hills .palm:nth-of-type(2){animation-duration:8.2s;animation-delay:.3s}
+.hero-hills .palm:nth-of-type(3){animation-duration:7.1s;animation-delay:.6s}
+.hero-hills .palm:nth-of-type(4){animation-duration:8.0s;animation-delay:.15s}
+.hero-hills .palm:nth-of-type(5){animation-duration:7.8s;animation-delay:.45s}
+.hero-hills .palm:nth-of-type(6){animation-duration:9.1s;animation-delay:.25s}
+.hero-hills .palm:nth-of-type(7){animation-duration:7.6s;animation-delay:.5s}
+.hero-hills .palm:nth-of-type(8){animation-duration:8.6s;animation-delay:.2s}
+.hero-hills .palm:nth-of-type(9){animation-duration:7.9s;animation-delay:.4s}
+.hero-hills .palm:nth-of-type(10){animation-duration:8.3s;animation-delay:.1s}
+@keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(2.2deg)}}
+
+/* ícono del botón flotante */
+.fab-wa .wa-ico{display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:-3px}
+.fab-wa .wa-ico svg{width:20px;height:20px;fill:#fff}
+/* animación palmas más sutil y lenta */
+.hero-hills .palm{animation-duration:9.5s}
+.hero-hills .palm:nth-of-type(2){animation-duration:10.2s}
+.hero-hills .palm:nth-of-type(3){animation-duration:9.1s}
+.hero-hills .palm:nth-of-type(4){animation-duration:10.0s}
+.hero-hills .palm:nth-of-type(5){animation-duration:9.8s}
+.hero-hills .palm:nth-of-type(6){animation-duration:11.1s}
+.hero-hills .palm:nth-of-type(7){animation-duration:9.6s}
+.hero-hills .palm:nth-of-type(8){animation-duration:10.6s}
+.hero-hills .palm:nth-of-type(9){animation-duration:9.9s}
+.hero-hills .palm:nth-of-type(10){animation-duration:10.3s}
+@keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.8deg)}}
+</style>
+<link rel="icon" href="logo-hotel-montecarlo.png">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="flag" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div>
+          
+        </div>
+      </div>
+      <div class="hotel-logo" aria-label="Logo Hotel Campestre Montecarlo">
+        <img class="logo" src="logo-hotel-montecarlo.png" alt="Hotel Campestre Montecarlo">
+      </div>
+    </div>
+    <h1>JUANDI TOUR</h1>
+    <p>Recorridos auténticos saliendo desde <strong>Hotel Campestre Montecarlo</strong>. Cultura cafetera, naturaleza y diversión con guías locales.</p>
+    <div class="btnbar">
+      <a class="btn" href="#tours">🚐 Ver Tours</a>
+      <a class="btn secondary" href="#parques">🎡 Parques</a>
+      <a class="btn secondary" href="#mapa">🗺️ Ver Mapa</a>
+      <a class="btn danger" id="cta-whatsapp" href="#" target="_blank" rel="noopener">📲 Reservar por WhatsApp</a>
+    </div>
+  </div>
+
+  
+  <div class="hero-art" aria-hidden="true">
+    <svg class="hero-hills" viewBox="0 0 1440 340" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="g-hill1" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#18406f" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#0e2a51" stop-opacity="1"/>
+        </linearGradient>
+        <linearGradient id="g-hill2" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#153a69" stop-opacity=".95"/>
+          <stop offset="100%" stop-color="#0c2344" stop-opacity=".95"/>
+        </linearGradient>
+        <symbol id="waxpalm" viewBox="0 0 20 160">
+          <rect x="9" y="30" width="2" height="120" fill="#0a1e39"></rect>
+          <path d="M10 30 L2 16 L6 18 L10 12 L14 18 L18 16 Z" fill="#0a1e39"></path>
+        </symbol>
+      </defs>
+      <path d="M0,210 C200,160 340,220 520,200 C720,178 900,240 1140,210 C1260,196 1360,200 1440,198 L1440,360 L0,360 Z" fill="url(#g-hill1)"/>
+      <path d="M0,170 C240,100 360,190 560,150 C760,120 880,180 1040,150 C1200,120 1320,140 1440,130 L1440,360 L0,360 Z" fill="url(#g-hill2)"/>
+      <use class="palm" href="#waxpalm" x="120" y="120" width="24" height="220" opacity="0.9"/>
+      <use class="palm" href="#waxpalm" x="210" y="110" width="18" height="210" opacity="0.85"/>
+      <use class="palm" href="#waxpalm" x="320" y="130" width="20" height="220" opacity="0.9"/>
+      <use class="palm" href="#waxpalm" x="430" y="100" width="18" height="230" opacity="0.9"/>
+      <use class="palm" href="#waxpalm" x="610" y="120" width="22" height="230" opacity="0.92"/>
+      <use class="palm" href="#waxpalm" x="740" y="130" width="18" height="210" opacity="0.85"/>
+      <use class="palm" href="#waxpalm" x="860" y="105" width="20" height="240" opacity="0.9"/>
+      <use class="palm" href="#waxpalm" x="980" y="120" width="18" height="220" opacity="0.88"/>
+      <use class="palm" href="#waxpalm" x="1110" y="110" width="22" height="240" opacity="0.92"/>
+      <use class="palm" href="#waxpalm" x="1250" y="130" width="18" height="210" opacity="0.85"/>
+    </svg>
+  </div>
+</header>
+
+
+<nav class="top" aria-label="Navegación principal">
+  <a href="#tours">Tours</a>
+  <a href="#parques">Parques</a>
+  <a href="#mapa">Mapa</a>
+  <a href="#nosotros">Nosotros</a>
+  <a href="#contacto">Contacto</a>
+</nav>
+
+<main id="main" class="wrap">
+  <section id="nosotros" class="section">
+    <h2>Quiénes somos</h2>
+    <div class="card">
+      <p><strong>Juandi Tour</strong> es una empresa local del Eje Cafetero que diseña experiencias fáciles y memorables para que solo te ocupes de disfrutar.</p>
+      <ul class="facts" style="margin-top:8px">
+        <li>✅ <strong>Guías certificados</strong> y conductores locales.</li>
+        <li>✅ <strong>Puntualidad garantizada</strong> y asistencia por WhatsApp en todo momento.</li>
+        <li>✅ <strong>Itinerarios flexibles</strong> según tu ritmo, familia o grupo.</li>
+        <li>✅ <strong>Fotos y tips</strong> de lugares auténticos que solo los locales conocen.</li>
+      </ul>
+      <p style="margin-top:10px">Más de <strong>1.000 viajeros</strong> nos han elegido por nuestra atención cercana y segura. Si buscas cero complicaciones y recuerdos que valen oro, estás en el lugar correcto.</p>
+      <div class="btnbar" style="margin-top:10px">
+        <a class="btn danger" href="#tours">Ver tours disponibles</a>
+        <a class="btn" href="https://wa.me/573017283563" target="_blank" rel="noopener">Hablar por WhatsApp</a>
+      </div>
+    </div>
+    </section>
+
+  <section id="tours" class="section">
+    <h2>Tours destacados</h2>
+    <p class="pill">Todos los recorridos salen desde Hotel Campestre Montecarlo</p>
+    <div id="tours-list" class="section" aria-live="polite"></div>
+  </section>
+
+  <section id="parques" class="section">
+    <h2>Parques destacados</h2>
+    <div class="grid">
+      <article class="park-card"><img src="parque_cafe.jpg" alt="Parque Nacional del Café"><h3>Parque Nacional del Café</h3><p>Montañas rusas, teleférico, shows culturales e historia cafetera.</p></article>
+      <article class="park-card"><img src="panaca.jpg" alt="Panaca"><h3>Panaca</h3><p>Interacción con animales, shows agropecuarios y senderos rurales.</p></article>
+      <article class="park-card"><img src="arrieros.jpg" alt="Parque de los Arrieros"><h3>Parque de los Arrieros</h3><p>Cultura arriera, humor, shows en vivo y recorridos típicos.</p></article>
+      <article class="park-card"><img src="parque_acuatico.jpg" alt="Parque acuático"><h3>Parque acuático</h3><p>Toboganes y piscinas para toda la familia.</p></article>
+    
+      <article class="park-card">
+        <img loading="lazy" src="aeropuerto-eden-armenia.jpg" alt="Aeropuerto Internacional El Edén (Armenia)">
+        <h3>Aeropuerto Internacional El Edén</h3>
+        <p>Conexión aérea de Armenia. Punto de encuentro y traslados con Juandi Tour.</p>
+      </article>
+      <article class="park-card">
+        <img loading="lazy" src="domo-aves-y-cafe.jpg" alt="El Domo Aves y Café">
+        <h3>El Domo Aves y Café</h3>
+        <p>Contacto cercano con aves en domo geodésico; plan perfecto para familias.</p>
+      </article>
+      <article class="park-card">
+        <img loading="lazy" src="jardin-botanico-quindio.jpg" alt="Jardín Botánico del Quindío">
+        <h3>Jardín Botánico del Quindío</h3>
+        <p>Mariposas, senderos y flora del Eje Cafetero.</p>
+      </article>
+      <article class="park-card">
+        <img loading="lazy" src="terminal-de-transportes.jpg" alt="Terminal de Transportes de Armenia">
+        <h3>Terminal de Transportes</h3>
+        <p>Arribos terrestres y recogidas coordinadas por nuestro equipo.</p>
+      </article></div>
+  </section>
+
+  <section id="mapa" class="section">
+    <h2>Mapa de recorridos</h2>
+    <div id="map"></div>
+  </section>
+
+  <section id="contacto" class="section">
+    <h2>Contacto</h2>
+    <p><strong>Punto de salida:</strong> Hotel Campestre Montecarlo (Quindío)</p>
+    <p>WhatsApp: <a id="contact-whatsapp" href="#" target="_blank" rel="noopener">573154137032</a></p>
+    <p>Email: <a id="contact-email" href="#">Agregar correo</a></p>
+  </section>
+  <section id="social" class="section">
+    <h2>Redes</h2>
+    <div class="grid">
+      <article id="contact-ig-card" class="card" style="text-align:center">
+        <img src="instagram-qr.png" alt="Instagram QR @JUANDITOUR" style="max-width:180px;margin:16px auto 8px;display:block">
+        <h3>Síguenos en Instagram</h3>
+        <p>Fotos de los recorridos, tips y promociones.</p>
+        <a id="contact-ig" class="btn" href="https://instagram.com/juanditour" target="_blank" rel="noopener">Abrir Instagram</a>
+      </article>
+    </div>
+  </section>
+
+
+  <section id="opiniones" class="section">
+    <h2>Lo que dicen nuestros viajeros</h2>
+    <div class="card" style="overflow:hidden">
+      <div id="reviews-track" style="display:flex; gap:18px; padding:16px; scroll-behavior:smooth; overflow-x:auto">
+        <article class="review" style="min-width:280px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,.06); padding:16px">
+          <div style="font-weight:800; color:#0b1d3a">Laura G.</div>
+          <div class="stars" aria-label="5 estrellas" style="color:#f59e0b;font-size:18px">★★★★★</div>
+          <p style="margin:8px 0 0">Cocora y Salento fueron un sueño. Puntuales y muy atentos con las fotos.</p>
+        </article>
+        <article class="review" style="min-width:280px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,.06); padding:16px">
+          <div style="font-weight:800; color:#0b1d3a">Carlos M.</div>
+          <div class="stars" aria-label="4 estrellas" style="color:#f59e0b;font-size:18px">★★★★☆</div>
+          <p style="margin:8px 0 0">Recuca divertido y educativo. Ideal para ir en familia.</p>
+        </article>
+        <article class="review" style="min-width:280px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,.06); padding:16px">
+          <div style="font-weight:800; color:#0b1d3a">Andrea P.</div>
+          <div class="stars" aria-label="5 estrellas" style="color:#f59e0b;font-size:18px">★★★★★</div>
+          <p style="margin:8px 0 0">El balsaje por el río La Vieja increíble, guía profesional y muy seguro.</p>
+        </article>
+        <article class="review" style="min-width:280px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,.06); padding:16px">
+          <div style="font-weight:800; color:#0b1d3a">Natalia R.</div>
+          <div class="stars" aria-label="5 estrellas" style="color:#f59e0b;font-size:18px">★★★★★</div>
+          <p style="margin:8px 0 0">Nos ayudaron con recomendaciones de comida y sitios poco turísticos. 10/10.</p>
+        </article>
+        <article class="review" style="min-width:280px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,.06); padding:16px">
+          <div style="font-weight:800; color:#0b1d3a">Ricardo V.</div>
+          <div class="stars" aria-label="5 estrellas" style="color:#f59e0b;font-size:18px">★★★★★</div>
+          <p style="margin:8px 0 0">Transporte cómodo, guía amable y fotos espectaculares.</p>
+        </article>
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px; padding:8px 0 16px">
+        <button class="btn secondary" id="rev-prev" type="button">◀</button>
+        <button class="btn secondary" id="rev-next" type="button">▶</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div id="qr-unico" aria-label="Código QR para abrir esta página"></div>
+  <small>Escanéame para abrir esta página</small>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const CONTACT = { whatsappIntl: '573154137032', email: '' };
+  const waUrl = CONTACT.whatsappIntl ? `https://wa.me/${CONTACT.whatsappIntl}?text=Hola%20Juandi%20Tour%2C%20quiero%20reservar%20un%20recorrido` : '#';
+  const IMG = { cocora:"cocora.jpg", filandia:"filandia-recua.jpg", recuca:"casa-al-reves.jpg", termales:"termales-santa-rosa.jpg", balsaje:"balsaje.jpg", parque_cafe:"parque_cafe.jpg", panaca:"panaca.jpg", arrieros:"arrieros.jpg", parque_acuatico:"parque_acuatico.jpg", mapa:"Mapa-turistico-Eje-Cafetero.png" };
+  const tours = [
+    { id:"tour-cocora-salento", title:"City Tour Opción 1 – Cocora y Salento",
+      summary:"Caminata por el Valle de Cocora (palmas de cera, miradores y naturaleza) y visita a Salento (Calle Real, mirador, artesanías y gastronomía).",
+      schedule:"Salida 8:00 AM | Regreso 5:00 PM", duration:"Día completo", includes:["Transporte","Guía local","Tiempo para fotos"], image:IMG.cocora },
+    { id:"tour-quimbaya-filandia-recua", title:"City Tour Opción 2 – Filandia y Recua (Finca Cafetera) con Quimbaya opcional",
+      summary:"Arquitectura bahareque en Filandia y miradores. En Recua vivirás la cultura cafetera: siembra, recolección, beneficio y catación básica. Tiempo libre en Quimbaya (opcional).",
+      schedule:"Salida 8:00 AM", duration:"Medio día – Día completo", includes:["Transporte","Guía especializado"], image:IMG.filandia },
+    { id:"tour-recuca-casa-al-reves-pueblo", title:"City Tour Opción 3 – Recuca (Finca Cafetera), Casa al Revés y Pueblo",
+      summary:"Inmersión cafetera en Recuca; fotos divertidas en la Casa al Revés; paseo por el pueblo cercano.",
+      schedule:"Salida 8:00 AM", duration:"Medio día", includes:["Transporte","Guía"], image:IMG.recuca},
+    { id:"tour-termas", title:"Termales",
+      summary:"Relájate en cálidas aguas termales; plan perfecto para desconectar y recargar energía.",
+      schedule:"Turno recomendado: 8:00 AM", duration:"2h 30m aprox.", includes:["Transporte","Guía"], image:IMG.termales},
+    { id:"tour-balsaje", title:"¡Nuevo! Balsaje por el Río La Vieja",
+      summary:"Balsas de guadua con paisajes cafeteros y baño opcional.",
+      schedule:"Salida 8:00 AM | Regreso 3:30 PM aprox.", duration:"Medio día – Día completo", includes:["Transporte","Guía fluvial","Chaleco","Seguro básico"], image:IMG.balsaje }
+  ];
+
+  (function renderTours(){
+    const box = document.getElementById('tours-list'); box.innerHTML = '';
+    tours.forEach(t => {
+      const sec = document.createElement('section'); sec.id=t.id; sec.className='section card'; sec.setAttribute('role','article');
+      const facts = `<ul class="facts">${t.schedule?`<li><strong>Horario:</strong> ${t.schedule}</li>`:''}${t.duration?`<li><strong>Duración:</strong> ${t.duration}</li>`:''}${t.includes?.length?`<li><strong>Incluye:</strong> ${t.includes.join(', ')}</li>`:''}</ul>`;
+      sec.innerHTML = `<div class="card-media"><img src="${t.image}" alt="${t.title}" loading="lazy"></div>
+      <div class="card-body"><h3>${t.title}</h3>
+          <div class="rating-row" style="display:flex;align-items:center;gap:8px;margin:6px 0 2px">
+            <span class="stars" style="color:#f59e0b">★★★★★</span>
+            <span style="font-weight:600">4.9</span>
+            <span style="opacity:.8">· +1.000 viajeros</span>
+          </div><p>${t.summary}</p>${facts}
+      <div class="btnbar"><a class="btn danger" data-wa="1" data-tour="${t.id}" href="#">Reservar este tour</a></div></div>`;
+      box.appendChild(sec);
+    });
+  })();
+
+  (function initMap(){
+    if (!window.L) return;
+    const R = {"Hotel Campestre Montecarlo":[4.566,-75.751],"Valle de Cocora":[4.637,-75.487],"Salento":[4.637,-75.570],"Filandia":[4.674,-75.659],"Recuca":[4.514,-75.646], "Recua":[4.514,-75.646],"Quimbaya":[4.623,-75.763],"Puerto Alejandría (Balsaje)":[4.509,-75.806],"Termales Santa Rosa":[4.870,-75.542]};
+    const map = L.map('map').setView(R["Hotel Campestre Montecarlo"], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
+    Object.entries(R).forEach(([n,c])=>L.marker(c).addTo(map).bindPopup(n));
+    const colors=['#e63946','#ffd166','#06d6a0','#118ab2'];
+    const routes={
+      A:["Hotel Campestre Montecarlo","Salento","Valle de Cocora","Hotel Campestre Montecarlo"],
+      B:["Hotel Campestre Montecarlo","Filandia","Recua","Quimbaya","Hotel Campestre Montecarlo"],
+      C:["Hotel Campestre Montecarlo","Puerto Alejandría (Balsaje)","Hotel Campestre Montecarlo"]
+    };
+    let i=0; Object.values(routes).forEach(arr=>{const pts=arr.map(p=>R[p]); L.polyline(pts,{color:colors[i%colors.length],weight:4,opacity:.85}).addTo(map); i++;});
+  })();
+
+  
+(function perTourWhatsApp(){
+  function formatDateDM(dateStr){ try{const d=new Date(dateStr); if(isNaN(d)) return ''; return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'); }catch(e){ return ''; }}
+  const box=document.getElementById('tours-list');
+  const ppl=document.getElementById('res-people');
+  const date=document.getElementById('res-date');
+  box.addEventListener('click', e=>{
+    const btn=e.target.closest('a.btn[data-wa="1"]'); if(!btn) return;
+    e.preventDefault();
+    const id=btn.getAttribute('data-tour'); const t=(window.tours||[]).find(x=>x.id===id);
+    const name=t?t.title:'tour';
+    const n=Math.max(1, parseInt((ppl && ppl.value)||'2',10));
+    const f=(date && date.value)?` el ${formatDateDM(date.value)}`:'';
+    const extra=(ppl && ppl.value) || (date && date.value)?` para ${n} personas${f}`:'';
+    const msg=`Hola Juandi Tour, quiero reservar el ${name}${extra}.`;
+    const link=CONTACT.whatsappIntl?`https://wa.me/${CONTACT.whatsappIntl}?text=${encodeURIComponent(msg)}`:'#';
+    window.open(link,'_blank');
+  });
+})();
+
+(function contactAndQR(){
+    const waBtn=document.getElementById('cta-whatsapp'), waA=document.getElementById('contact-whatsapp');
+    if(waBtn) waBtn.href=waUrl; if(waA){waA.href=waUrl; waA.textContent=CONTACT.whatsappIntl||'Agregar número';}
+    const waFab=document.getElementById('fab-whatsapp'); if(waFab) waFab.href=waUrl;
+    const mailA=document.getElementById('contact-email'); if(mailA) mailA.href=CONTACT.email?`mailto:${CONTACT.email}`:'#';
+    if(window.QRCode) new QRCode(document.getElementById('qr-unico'),{text:window.location.href.split('#')[0],width:128,height:128});
+  })();
+})();
+
+// Carousel de opiniones (auto y manual)
+(function perReviewsCarousel(){
+  const track = document.getElementById('reviews-track');
+  if(!track) return;
+  const prev = document.getElementById('rev-prev');
+  const next = document.getElementById('rev-next');
+  const step = 320;
+  prev && prev.addEventListener('click', ()=> track.scrollBy({left:-step, behavior:'smooth'}));
+  next && next.addEventListener('click', ()=> track.scrollBy({left: step, behavior:'smooth'}));
+  let auto = setInterval(()=> track.scrollBy({left: step, behavior:'smooth'}), 4000);
+  track.addEventListener('mouseenter', ()=> clearInterval(auto));
+  track.addEventListener('mouseleave', ()=> auto = setInterval(()=> track.scrollBy({left: step, behavior:'smooth'}), 4000));
+})();
+
+// Modal para ampliar el mapa turístico
+(function(){
+  const img = document.querySelector('#mapa figure.card img');
+  if(!img) return;
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px';
+  modal.innerHTML = '<img src="Mapa-turistico-Eje-Cafetero.png" alt="Mapa turístico del Eje Cafetero" style="max-width:96vw;max-height:92vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5)" />';
+  modal.addEventListener('click', ()=> modal.style.display='none');
+  document.body.appendChild(modal);
+  img.addEventListener('click', ()=> { modal.style.display='flex'; });
+})();
+</script>
+<a class="fab-wa" id="fab-whatsapp" href="#" target="_blank" rel="noopener" aria-label="Reservar por WhatsApp"><span class="wa-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.94 14.56L2 22l5.6-1.49A10 10 0 1 0 12 2zm0 2a8 8 0 0 1 6.86 12.14l-.2.3a8 8 0 0 1-10.7 2.3l-.3-.2-.2.06-2.74.73.73-2.74.06-.2-.2-.3A8 8 0 0 1 12 4Zm-3.18 3.82c.2 0 .46.01.71.54l.5 1.1c.07.14.12.3.02.47-.16.28-.34.46-.5.62-.17.18-.34.34-.15.68.18.34.8 1.3 1.86 2.1 1.27.92 2.27 1.22 2.6 1.34.33.12.53.1.72-.12.2-.22.83-.97 1.05-1.24.22-.27.42-.22.71-.13.3.1 1.9.9 2.22 1.06.31.16.52.24.6.38.08.14.08.82-.19 1.6-.27.78-1.54 1.48-2.11 1.52-.57.04-1.07-.06-1.77-.28A12.4 12.4 0 0 1 9.9 15.5c-1.3-1.02-2.1-2.24-2.36-2.6-.26-.36-.63-.96-.74-1.56-.1-.6.09-1.12.2-1.36.11-.24.26-.33.45-.4.2-.07.37-.1.37-.1Z"/></svg></span>Reservar</a>
+</body>
+</html>
